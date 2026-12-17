@@ -10,6 +10,7 @@
     "preview": "vp preview"
   },
   "dependencies": {
+    "@nestjs/observe-browser": "^0.1.2",
     "marked": "^15.0.12",
     "react": "19.3.0",
     "react-dom": "19.3.0"
