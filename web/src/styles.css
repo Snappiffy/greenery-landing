@@ -383,7 +383,8 @@ a {
 }
 
 .form-fields input,
-.form-fields textarea {
+.form-fields textarea,
+.form-fields select {
   display: block;
   width: 100%;
   min-height: 44px;
@@ -406,6 +407,66 @@ a {
 .form-fields :is(input, textarea)::placeholder {
   color: #62705e;
   opacity: 1;
+}
+
+.phone-field {
+  display: grid;
+  gap: 0;
+}
+
+.phone-field-label {
+  color: var(--ink);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.phone-field-controls {
+  display: grid;
+  grid-template-columns: minmax(7.5rem, 0.34fr) minmax(0, 1fr);
+  gap: 10px;
+  margin-top: 6px;
+}
+
+.phone-field-controls label {
+  display: block;
+  font-weight: 400;
+}
+
+.phone-field-controls :is(input, select) {
+  margin-top: 0;
+}
+
+.form-fields select {
+  appearance: none;
+  padding-right: 2rem;
+  background-image:
+    linear-gradient(45deg, transparent 50%, var(--ink) 50%),
+    linear-gradient(135deg, var(--ink) 50%, transparent 50%);
+  background-position:
+    calc(100% - 16px) 50%,
+    calc(100% - 11px) 50%;
+  background-size:
+    5px 5px,
+    5px 5px;
+  background-repeat: no-repeat;
+  cursor: pointer;
+}
+
+.form-fields select:disabled,
+.form-fields option:disabled {
+  color: #8a9486;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
 }
 
 .support-form button {
@@ -494,6 +555,10 @@ a {
 }
 
 @media (width < 720px) {
+  .phone-field-controls {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
   .frame {
     padding-inline: 20px;
   }
