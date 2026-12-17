@@ -21,13 +21,6 @@
     "typescript": "~5.9.3",
     "vite-plus": "1.11.0"
   },
-  "devEngines": {
-    "packageManager": {
-      "name": "npm",
-      "version": "11.21.3",
-      "onFail": "download"
-    }
-  },
   "engines": {
     "node": ">=22.18.0"
   }
