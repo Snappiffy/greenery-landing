@@ -22,9 +22,6 @@ dist-ssr
 !.vscode/settings.json
 !.vscode/extensions.json
 
-# Greenery legal drafts
-/Greenery_Politica_de_Privacidad_v1.2_EN.md
-/Greenery_Terminos_y_Condiciones_v1.2_EN.md
 .idea
 .DS_Store
 *.suo
