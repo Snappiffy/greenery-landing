@@ -45,6 +45,11 @@ lerna-debug.log*
 .env.production.local
 .env.local
 
+# local SQLite database
+/data
+*.db
+*.db-*
+
 # temp directory
 .temp
 .tmp

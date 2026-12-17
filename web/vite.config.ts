@@ -6,6 +6,14 @@ export default defineConfig({
       input: ["index.html", "terms/index.html", "privacy/index.html", "support/index.html"],
     },
   },
+  server: {
+    proxy: {
+      "/support": {
+        target: "http://localhost:3000",
+        changeOrigin: true,
+      },
+    },
+  },
   fmt: {
     ignorePatterns: ["Greenery_Politica_de_Privacidad_v1.2_EN.md"],
   },

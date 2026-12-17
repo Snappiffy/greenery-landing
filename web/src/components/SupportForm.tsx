@@ -11,24 +11,26 @@ const phoneCountries = [
 
 function normalizeUsPhone(raw: string) {
   const digits = raw.replace(/\D/g, "");
-  const national =
-    digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
+  const national = digits.length === 11 && digits.startsWith("1") ? digits.slice(1) : digits;
   if (national.length !== 10) return null;
   // NANP: area code and exchange cannot start with 0 or 1
   if (!/^[2-9]\d{2}[2-9]\d{6}$/.test(national)) return null;
   return national;
 }
 
-function formatUsPhone(national: string) {
-  return `+1 (${national.slice(0, 3)}) ${national.slice(3, 6)}-${national.slice(6)}`;
+function apiBaseUrl() {
+  const configured = import.meta.env.VITE_API_URL;
+  return typeof configured === "string" ? configured.replace(/\/$/, "") : "";
 }
 
 export function SupportForm() {
   const [status, setStatus] = useState("");
+  const [submitting, setSubmitting] = useState(false);
 
-  function openDraft(event: FormEvent<HTMLFormElement>) {
+  async function submitTicket(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const fields = new FormData(event.currentTarget);
+    const form = event.currentTarget;
+    const fields = new FormData(form);
     function readField(key: string) {
       const value = fields.get(key);
       return typeof value === "string" ? value.trim() : "";
@@ -57,22 +59,56 @@ export function SupportForm() {
       return;
     }
 
-    const formattedPhone = formatUsPhone(national);
-    const body = `${message}\n\nName: ${name}\nPhone: ${formattedPhone}\nReply email: ${email}`;
-    const url = `mailto:${contact.email}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
-    window.open(url, "_self");
-    setStatus("Send the draft from your email app to complete your request.");
+    setSubmitting(true);
+    setStatus("Sending your request…");
+
+    try {
+      const response = await fetch(`${apiBaseUrl()}/support/tickets`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify({
+          name,
+          email,
+          country,
+          phone: national,
+          subject,
+          message,
+        }),
+      });
+
+      if (!response.ok) {
+        let detail = "We could not send your request. Please try again.";
+        try {
+          const payload = (await response.json()) as { message?: string | string[] };
+          if (typeof payload.message === "string") detail = payload.message;
+          else if (Array.isArray(payload.message) && payload.message[0]) {
+            detail = payload.message[0];
+          }
+        } catch {
+          // keep default detail
+        }
+        setStatus(detail);
+        return;
+      }
+
+      form.reset();
+      setStatus("Thanks — your request was sent. Our team will get back to you.");
+    } catch {
+      setStatus("We could not reach support right now. Please try again in a moment.");
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   return (
     <form
       className="support-form panel"
-      onSubmit={openDraft}
+      onSubmit={submitTicket}
       onInput={() => setStatus("")}
       aria-labelledby="form-title"
     >
       <h2 id="form-title">Contact our team</h2>
-      <p>All fields are required. The form opens a draft in your email app.</p>
+      <p>All fields are required. We will email our team and keep a copy of your request.</p>
       <div className="form-fields">
         <label>
           Full name
@@ -82,6 +118,7 @@ export function SupportForm() {
             placeholder="Jane Smith"
             maxLength={180}
             required
+            disabled={submitting}
           />
         </label>
         <label>
@@ -93,6 +130,7 @@ export function SupportForm() {
             placeholder="jane@example.com"
             maxLength={180}
             required
+            disabled={submitting}
           />
         </label>
         <div className="phone-field">
@@ -102,7 +140,13 @@ export function SupportForm() {
           <div className="phone-field-controls" role="group" aria-labelledby="phone-label">
             <label className="phone-country">
               <span className="visually-hidden">Country</span>
-              <select name="country" autoComplete="country" required defaultValue="US">
+              <select
+                name="country"
+                autoComplete="country"
+                required
+                defaultValue="US"
+                disabled={submitting}
+              >
                 {phoneCountries.map((item) => (
                   <option key={item.code} value={item.code} disabled={!item.enabled}>
                     {item.flag} {item.code} {item.dial}
@@ -122,13 +166,20 @@ export function SupportForm() {
                 pattern="[\d\s()+.-]{10,20}"
                 title="U.S. phone number, for example (407) 363-9151"
                 required
+                disabled={submitting}
               />
             </label>
           </div>
         </div>
         <label>
           Subject
-          <input name="subject" placeholder="How can we help?" maxLength={180} required />
+          <input
+            name="subject"
+            placeholder="How can we help?"
+            maxLength={180}
+            required
+            disabled={submitting}
+          />
         </label>
         <label>
           Message
@@ -137,11 +188,14 @@ export function SupportForm() {
             placeholder="Tell us a little about your request."
             maxLength={3000}
             required
+            disabled={submitting}
           />
         </label>
       </div>
       {status && <p role="status">{status}</p>}
-      <button type="submit">Open email draft →</button>
+      <button type="submit" disabled={submitting}>
+        {submitting ? "Sending…" : "Send message →"}
+      </button>
     </form>
   );
 }
